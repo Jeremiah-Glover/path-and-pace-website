@@ -82,6 +82,7 @@ h1 span+span{margin-left:11px}
 #cells{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (min-width:700px) and (max-height:620px){#status{margin-bottom:8px}}
 @media (max-width:520px){#top .mark{position:absolute;top:54px;left:0;right:0;text-align:center;pointer-events:none}}
+@media (max-height:700px),(orientation:landscape){.face .mark{visibility:hidden}}
 @media (max-width:370px){#tools button{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
@@ -112,12 +113,12 @@ const read = (k) => { try { return localStorage.getItem(k); } catch { return nul
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const START = { rev: 0, white: 'JG', moves: [], JG: 0, Jo: 0 };
 
-let pov = read('hg-pov') !== '0', theme = +(read('hg-theme') ?? 3), sound = read('hg-sound') !== '0', level = +(read('hg-level') ?? 1);
+let view = +(read('hg-view') ?? 2), theme = +(read('hg-theme') ?? 3), sound = read('hg-sound') !== '0', level = +(read('hg-level') ?? 1);
 let game = new Chess(), doc = { ...START }, me = 'JG', ref = null, sel = null, promo = null, busy = false, note = '', armed = 0, room = null;
 // link: how the two-phone game is doing: loading, shared, watch (can see, can't move), lost, none (no shared game here)
 // solo: this phone against the computer, with its own saved game
 let link = 'loading', shared = null, solo = read('hg-solo') === '1', job = 0, thinking = false, nudge = false;
-if (!THEMES[theme]) theme = 3; if (!LEVELS[level]) level = 1;
+if (![0, 1, 2].includes(view)) view = 2; if (!THEMES[theme]) theme = 3; if (!LEVELS[level]) level = 1;
 
 const other = (n) => (solo ? (n === me ? PC : me) : n === 'JG' ? 'Jo' : 'JG');
 const nameOf = (color) => (color === 'w' ? doc.white : other(doc.white));
@@ -224,22 +225,27 @@ function go(alone) {   // sit down with the computer, or go back to the other pe
   solo = alone; keep('hg-solo', solo ? 1 : 0); job++; thinking = false; note = ''; sel = promo = null; disarm();
   if (solo) { soloLoad(); draw(); reply(); } else { nudge = false; load(shared || START); draw(); }
 }
+// views: 2 face to face, 1 leaning over the board, 0 from above. Solo has nobody across, so it uses the last two.
+let shown = -1;
+const seen = () => (view === 2 && (solo || !faces) ? 1 : view), nextView = () => { const v = seen(); return v === 0 ? (solo || !faces ? 1 : 2) : v - 1; };
+let faces = false, fetching = false;
 let opened = 0;
 const disarm = () => { clearTimeout(armed); armed = 0; };
 
 function draw(move) {
-  document.body.className = 't' + theme;
+  document.body.className = `t${theme}${seen() === 2 ? ' face' : ''}`;
   const flip = nameOf('w') !== me, hist = game.history({ verbose: true }), last = hist[hist.length - 1];
   const board = {}, to = {}, taken = []; let king = null;
   for (const b of cells) { const sq = b.dataset.sq, p = game.get(sq); if (p) { board[sq] = p; if (p.type === 'k' && p.color === game.turn()) king = sq; } b.ariaLabel = sq + (p ? `, ${nameOf(p.color)} ${PLAIN[KINDS.indexOf(p.type)]}` : ', empty'); }
   if (sel) game.moves({ square: sel, verbose: true }).forEach((m) => { to[m.to] = 1; });
   for (const m of hist) if (m.captured) taken.push({ type: m.captured, color: m.color === 'w' ? 'b' : 'w' });
   const can = {}; if (canMove()) game.moves({ verbose: true }).forEach((m) => { can[m.from] = 1; });
-  room?.show({ can, flip, board, to, sel, taken, last: last && { from: last.from, to: last.to }, check: game.in_check() ? king : null, mated: game.in_checkmate() ? king : null }, !!move);
+  room?.show({ can, flip, board, to, sel, taken, last: last && { from: last.from, to: last.to }, check: game.in_check() ? king : null, mated: game.in_checkmate() ? king : null, think: winner() ? winner() === me : turnName() !== me }, !!move);
   const w = winner(), a = solo ? me : 'JG';
   $('score').replaceChildren(...[a, other(a)].map((n) => { const x = document.createElement('span'); x.textContent = `${n} ${doc[n] + (w === n)}`; return x; }));
   $('status').textContent = statusText();
-  $('pov').textContent = pov ? 'Above' : 'POV'; $('pov').ariaLabel = pov ? 'See the board from above' : 'Sit at the table';
+  const next = nextView(); $('pov').textContent = ['Above', 'Board', 'Across'][next]; $('pov').ariaLabel = ['See the board from above', 'Lean in over the board', `Sit across from ${other2()}`][next];
+  const v = seen(); if (v !== shown) { shown = v; room?.view(v); }
   if (promo && $('promo').hidden) opened = performance.now();
   $('promo').hidden = !promo;
   $('promo').querySelector('.row').replaceChildren(...(promo || []).map((m) => {
@@ -258,7 +264,7 @@ function draw(move) {
   $('soundState').textContent = sound ? 'On' : 'Off'; $('roomName').textContent = THEMES[theme][0]; $('bellState').textContent = BELL[bell][0]; $('bell').hidden = link !== 'shared';
 }
 
-$('pov').onclick = () => { pov = !pov; keep('hg-pov', pov ? 1 : 0); room?.seat(pov); draw(); };
+$('pov').onclick = () => { view = nextView(); keep('hg-view', view); draw(); };
 $('back').onclick = () => {
   disarm(); let n = 1;   // against the computer, its answer comes back with yours
   if (solo) { const h = game.history({ verbose: true }); while (nameOf(h[h.length - n].color) !== me) n++; job++; thinking = false; }
@@ -411,6 +417,19 @@ document.querySelectorAll('.tabs button').forEach((b, i) => { b.onclick = () => 
 $('guide').onclick = () => { $('menuSheet').hidden = true; $('guideSheet').hidden = false; guide(0); };
 $('guideDone').onclick = () => { $('guideSheet').hidden = true; };
 
+/* ---- who's across the table ---- */
+// The portraits sit on the site locked; only a seat's private link gets the key.
+async function loadFaces() {
+  if (!ref || !room || faces || fetching) return; fetching = true;
+  try {
+  const { key } = await api('GET', null, '', 'faces'); if (!key) return;
+  const k = await crypto.subtle.importKey('raw', unb64(key), 'AES-GCM', false, ['decrypt']);
+  const open = async (n) => { const r = await fetch(n); if (!r.ok) throw new Error(n); const d = new Uint8Array(await r.arrayBuffer()); return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12))], { type: 'image/webp' })); };
+  const who = other2().toLowerCase(), urls = await Promise.all([open(`seat-${who}-1.bin`), open(`seat-${who}-2.bin`)]);
+  await room.rival(...urls); urls.forEach((u) => URL.revokeObjectURL(u)); faces = true; draw();
+  } finally { fetching = false; }
+}
+
 /* ---- open the room ---- */
 let dressing = 0;
 async function dress() {
@@ -421,13 +440,13 @@ async function dress() {
   clearTimeout(slow); if (id === dressing) requestAnimationFrame(() => setTimeout(() => $('load').classList.add('off'), 60));
 }
 draw();
-connect().then(bellCheck).catch((e) => { console.error(e); if (link === 'loading') link = 'lost'; draw(); });
+connect().then(() => { loadFaces().catch(console.error); return bellCheck(); }).catch((e) => { console.error(e); if (link === 'loading') link = 'lost'; draw(); });
 try {
   const { createRoom } = await import('./room.js');
   room = createRoom($('view'), tap); window.__room = room;
-  room.knock(knock); room.seat(pov);
+  room.knock(knock); room.view(seen());
   const pads = () => room.pads($('top').getBoundingClientRect().bottom + 6, innerHeight - $('low').getBoundingClientRect().top + 8); pads(); new ResizeObserver(pads).observe($('low')); addEventListener('resize', pads);
-  await dress();
+  await dress(); loadFaces().catch(console.error);
 } catch (e) { console.error(e); $('load').classList.remove('off'); $('loadText').textContent = "This browser can't show the 3D room. Try updating it, or open the link in Safari or Chrome"; }
 </script>
 </body></html>

@@ -131,7 +131,7 @@ export function createRoom(canvas, onTap) {
   async function setTheme(i) {
     const t = await fetchTheme(i); if (i === theme) return;
     t.env ??= envFrom(t.room);
-    theme = i; geos = t.G; const L = LOOK[i];
+    theme = i; geos = t.G; const L = LOOK[i]; gu.tint.value.set(...TINT[i]);
     sky.material.map = t.room; sky.material.color.setScalar(L.bg); sky.material.needsUpdate = true; fade = STILL ? 1 : 0;
     scene.environment = t.env; scene.environmentIntensity = L.env; scene.environmentRotation.y = 0;
     key.color.set(L.key); key.intensity = L.power; key.position.set(...L.from); rim.color.set(L.rim); rim.intensity = L.rimPower; rim.position.set(-L.from[0], 4, -7);
@@ -150,6 +150,19 @@ export function createRoom(canvas, onTap) {
   function man(type, color) {
     const m = new THREE.Mesh(shapeFor(type, color), mats[color]); m.castShadow = true; m.userData = { type, color, turn: type === 'n' ? (color === 'w' ? -.32 : .32) : 0 }; m.rotation.y = m.userData.turn; crew.add(m); return m;
   }
+
+  /* ---- the person across the table ---- */
+  const TINT = [[.86, .9, .9], [.96, .87, .8], [1, .87, .79], [1, .96, .89]], guest = new THREE.Group(), WIDE = 10.8;
+  const gu = { A: { value: null }, B: { value: null }, k: { value: 0 }, t: { value: 0 }, show: { value: 0 }, tint: { value: new THREE.Vector3(1, 1, 1) } };
+  const body = new THREE.Mesh(new THREE.PlaneGeometry(WIDE, WIDE, 24, 24).translate(0, WIDE / 2, 0), new THREE.ShaderMaterial({ uniforms: gu, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `uniform float t, k; varying vec2 v; void main() { v = uv; vec3 p = position; float up = smoothstep(.12, .95, uv.y), side = (uv.x - .5) * 2.;
+      p.z += .7 * (1. - smoothstep(.0, .2, uv.y)) - side * side * 1.3 + .5 * smoothstep(.45, .7, uv.y) + k * .25 * up;
+      p.y += up * .05 * sin(t * 1.15); p.x += up * up * .07 * sin(t * .43); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+    fragmentShader: `uniform sampler2D A, B; uniform float k, show; uniform vec3 tint; varying vec2 v; void main() { vec4 a = texture2D(A, v), b = texture2D(B, v); float al = mix(a.a, b.a, k); if (al * show < .004) discard;
+      vec3 c = mix(a.rgb * a.a, b.rgb * b.a, k) / max(al, .001); c *= tint * mix(.72, 1., smoothstep(0., .16, v.y)); gl_FragColor = vec4(c, al * show);\n#include <colorspace_fragment>\n }` }));
+  body.renderOrder = 2; body.frustumCulled = false; guest.add(body); guest.position.set(0, LOW, -7.5); guest.visible = false; scene.add(guest);
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(WIDE * 1.22, 3.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, color: 0, polygonOffset: true, polygonOffsetFactor: -2 })); under.renderOrder = 1; under.position.set(0, LOW + .015, -7.1); under.visible = false; scene.add(under);
+  let rival = null, deep = 0, mood = 0;
 
   /* ---- where things stand ---- */
   const at = (sq) => { let c = sq.charCodeAt(0) - 97, r = 8 - +sq[1]; if (flip) { c = 7 - c; r = 7 - r; } return new THREE.Vector3(c - 3.5, 0, r - 3.5); };
@@ -198,7 +211,9 @@ export function createRoom(canvas, onTap) {
 
   /* ---- glowing squares ---- */
   const glow = new THREE.Group(); scene.add(glow);
+  under.material.map = null;
   const spotTex = (draw) => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  under.material.alphaMap = spotTex((g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); g.translate(64, 64); g.scale(1, .8); const q = g.createRadialGradient(0, 0, 8, 0, 0, 62); q.addColorStop(0, '#b0b0b0'); q.addColorStop(.6, '#8a8a8a'); q.addColorStop(1, '#000'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 63, 0, 7); g.fill(); });
   const frameT = (col, fill) => spotTex((g) => { g.shadowColor = col; g.shadowBlur = 15; g.strokeStyle = col; g.lineWidth = 7; g.fillStyle = fill; g.beginPath(); g.roundRect(13, 13, 102, 102, 9); g.fill(); g.stroke(); });
   const KIND = {
     last: frameT('#ffd27a', '#ffd27a30'), sel: frameT('#ffffff', '#ff6a3c70'), take: frameT('#ff5a36', '#ff3a1a66'), check: frameT('#ff3b2a', '#ff1a0a99'),
@@ -217,9 +232,9 @@ export function createRoom(canvas, onTap) {
   motes.frustumCulled = false; if (!STILL) scene.add(motes);
 
   /* ---- camera: a seat at the table, or straight down ---- */
-  let W = 1, H = 1, pad = { top: 60, bottom: 130 }, seat = true, blend = 1, yaw = 0, pitch = null, zoom = 1, yawV = 0;
+  let W = 1, H = 1, pad = { top: 60, bottom: 130 }, seat = true, across = false, blend = 1, yaw = 0, pitch = null, zoom = 1, yawV = 0;
   const target = new THREE.Vector3();
-  const homePitch = () => (W / H < .8 ? .97 : .5);
+  const homePitch = () => (across ? (W / H < .8 ? .6 : .36) : W / H < .8 ? .97 : .5);
   function fit() {
     const box = canvas.parentElement.getBoundingClientRect(); W = Math.max(1, box.width); H = Math.max(1, box.height);
     gl.setPixelRatio(ratio); gl.setSize(W, H, false); gl.getDrawingBufferSize(size); mirror.setSize(Math.ceil(size.x / 2), Math.ceil(size.y / 2)); wake();
@@ -227,15 +242,16 @@ export function createRoom(canvas, onTap) {
   const corner = new THREE.Vector3();
   function place(dt) {
     const goal = seat ? 1 : 0; blend = STILL ? goal : Math.abs(goal - blend) < .001 ? goal : mix(blend, goal, 1 - Math.exp(-dt * 7));
-    const p0 = pitch ?? homePitch(), p = mix(1.5607, p0, blend), y = yaw * blend, fov = mix(24, W / H < .8 ? 36 : 31, blend);
+    const dg = seat && across ? 1 : 0; deep = STILL ? dg : Math.abs(dg - deep) < .001 ? dg : mix(deep, dg, 1 - Math.exp(-dt * 5.5));
+    const tall = W / H < .8, p0 = pitch ?? mix(tall ? .97 : .5, tall ? .6 : .36, deep), p = mix(1.5607, p0, blend), y = yaw * blend, fov = mix(24, mix(tall ? 36 : 31, tall ? 50 : 40, deep), blend);
     cam.fov = fov; cam.aspect = W / H; cam.clearViewOffset(); cam.updateProjectionMatrix();
     // stand back exactly far enough that the whole board sits in the free part of the screen
     const freeH = H - pad.top - pad.bottom, wide = 4.86, dir = corner.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).clone();
     let lo = 6, hi = 70, bx;
     for (let i = 0; i < 17; i++) { const d = (lo + hi) / 2; cam.position.copy(dir).multiplyScalar(d); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); bx = bounds(wide);
-      const ok = (bx.x1 - bx.x0) / 2 * W <= W - 14 && (bx.y1 - bx.y0) / 2 * H <= freeH * (seat ? .9 : .98); if (ok) hi = d; else lo = d; }
+      const ok = (bx.x1 - bx.x0) / 2 * W <= W - 14 && (bx.y1 - bx.y0) / 2 * H <= freeH * mix(seat ? .9 : .98, tall ? .6 : .47, deep) && (deep < .02 || (corner.set(0, WIDE * .97, -7.5).project(cam).y - bx.y0) / 2 * H <= mix(H * 3, H - pad.bottom - 12, deep * deep)); if (ok) hi = d; else lo = d; }
     cam.position.copy(dir).multiplyScalar(hi / zoom); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); bx = bounds(wide);
-    const low = blend * (freeH - (bx.y1 - bx.y0) / 2 * H) * (zoom > 1.01 ? 0 : .36), cy = pad.top + freeH / 2 + low, px = (1 - (bx.y0 + bx.y1) / 2) / 2 * H, dx = ((bx.x0 + bx.x1) / 2) / 2 * W;
+    const low = blend * (freeH - (bx.y1 - bx.y0) / 2 * H) * (zoom > 1.01 ? 0 : mix(.36, .49, deep)), cy = pad.top + freeH / 2 + low, px = (1 - (bx.y0 + bx.y1) / 2) / 2 * H, dx = ((bx.x0 + bx.x1) / 2) / 2 * W;
     cam.setViewOffset(W, H, dx, px - cy, W, H); cam.updateMatrixWorld();
     // the room uses a wider eye and a gentler tilt, so there is always a room to see above the table
     const edge = new THREE.Vector3(-Math.sin(y) * TABLE, LOW, -Math.cos(y) * TABLE).project(cam), top = (1 - edge.y) / 2 * H;
@@ -266,7 +282,7 @@ export function createRoom(canvas, onTap) {
   canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 1) moved = 0; else moved = 99; pinch = 0; });
   canvas.addEventListener('pointermove', (e) => {
     const t = touches.get(e.pointerId); if (!t) return; const dx = e.clientX - t[0], dy = e.clientY - t[1];
-    if (touches.size === 1) { moved += Math.hypot(dx, dy); if (moved < 9) { t[0] = e.clientX; t[1] = e.clientY; return; } if (seat) { yaw = clamp(yaw - dx * .006, -1.25, 1.25); yawV = -dx * .006; pitch = clamp((pitch ?? homePitch()) + dy * .004, .33, 1.35); wake(); } }
+    if (touches.size === 1) { moved += Math.hypot(dx, dy); if (moved < 9) { t[0] = e.clientX; t[1] = e.clientY; return; } if (seat) { yaw = clamp(yaw - dx * .006, across ? -.6 : -1.25, across ? .6 : 1.25); yawV = -dx * .006; pitch = clamp((pitch ?? homePitch()) + dy * .004, .33, 1.35); wake(); } }
     t[0] = e.clientX; t[1] = e.clientY;
     if (touches.size === 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom = clamp(zoom * d / pinch, 1, 2.3); pinch = d; wake(); }
   });
@@ -280,14 +296,14 @@ export function createRoom(canvas, onTap) {
   const wake = () => { awake = performance.now() + 900; };
   function step(now) {
     requestAnimationFrame(step); if (document.hidden || lost || !geos || !state) return;
-    const busy = now < awake || anims.length || (fallen && fallen.t < 1.2) || Math.abs(blend - (seat ? 1 : 0)) > .001 || fade < 1;
+    const busy = now < awake || anims.length || (fallen && fallen.t < 1.2) || Math.abs(blend - (seat ? 1 : 0)) > .001 || Math.abs(deep - (seat && across ? 1 : 0)) > .001 || (rival && deep > .5 && Math.abs(mood - (state.think ? 1 : 0)) > .01) || fade < 1;
     if (!busy && (STILL || now - then < 46)) return;           // when nothing moves, only the light drifts
     const dt = Math.min(.05, (now - then) / 1000);
     if (busy && now - then < 400) { slow = mix(slow, now - then, .08); if (++count > 50 && slow > 31 && ratio > 1.05) { ratio = Math.max(1, ratio - .35); count = 0; slow = 0; fit(); } }
     then = now; frame(now, dt);
   }
   function frame(now, dt) {
-    if (!touches.size && Math.abs(yawV) > .0004) { yaw = clamp(yaw + yawV, -1.25, 1.25); yawV *= .9; } else if (!touches.size) yawV = 0;
+    if (!touches.size && Math.abs(yawV) > .0004) { yaw = clamp(yaw + yawV, across ? -.6 : -1.25, across ? .6 : 1.25); yawV *= .9; } else if (!touches.size) yawV = 0;
     let shadows = anims.length > 0;
     anims = anims.filter((a) => { a.t += dt; const t = clamp(a.t / a.len, 0, 1), k = ease(t); a.m.position.lerpVectors(a.a, a.b, k); a.m.position.y += Math.sin(Math.PI * k) * a.lift; a.m.scale.setScalar(mix(a.s0, a.s1, k)); a.m.rotation.set(0, a.m.userData.turn, 0); if (t === 1 && a.knock) onKnock?.(); return t < 1; });
     if (fallen?.m && fallen.t < 1.2 || fallen?.t === 9) { const first = fallen.t === 9; fallen.t = first ? 8 : fallen.t + dt; const t = first ? 1 : clamp(fallen.t / .62, 0, 1), k = t < .8 ? Math.pow(t / .8, 2.4) : 1 - Math.sin((t - .8) / .2 * Math.PI) * .045, m = fallen.m; if (fallen.t > 0) { m.rotation.set(0, 0, -k * 1.5); m.position.y = Math.sin(k * 1.5) * m.geometry.userData.r * .9; m.position.x = at(state.mated).x - k * .5; if (!first && fallen.t > .5 && fallen.t - dt <= .5) onKnock?.(); } shadows = true; }
@@ -295,11 +311,13 @@ export function createRoom(canvas, onTap) {
     for (let i = 0; i < N; i++) { const s = seed[i], t = now / 1000; mp[i * 3] = s[0] + Math.sin(t * .11 + s[3]) * .9; mp[i * 3 + 1] = s[1] + Math.sin(t * .17 + s[3] * 3) * .5; mp[i * 3 + 2] = s[2] + Math.cos(t * .09 + s[3]) * .9; } motes.geometry.attributes.position.needsUpdate = true;
     gmat.dot.opacity = gmat.take.opacity = STILL ? 1 : .8 + Math.sin(now / 260) * .2;
     place(dt);
+    const here = !!rival && deep > .02; guest.visible = under.visible = here;
+    if (here) { mood = STILL ? +!!state.think : mix(mood, state.think ? 1 : 0, 1 - Math.exp(-dt * 4.5)); gu.k.value = ease(clamp(mood, 0, 1)); gu.t.value = STILL ? 0 : now / 1000; gu.show.value = ease(deep); under.material.opacity = .8 * deep; guest.rotation.y = yaw * .55; }
     // reflections first: the same pieces, upside down, seen by the same eye
-    const others = scene.children.filter((c) => c !== crew && c.visible && !c.isLight);
-    others.forEach((c) => { c.visible = false; }); crew.scale.y = -1; const ky = key.position.y; key.position.y = -ky; key.castShadow = false; scene.environmentRotation.x = Math.PI;
+    const others = scene.children.filter((c) => c !== crew && c !== guest && c.visible && !c.isLight);
+    others.forEach((c) => { c.visible = false; }); crew.scale.y = guest.scale.y = -1; guest.position.y = -LOW; const ky = key.position.y; key.position.y = -ky; key.castShadow = false; scene.environmentRotation.x = Math.PI;
     const tm = gl.toneMapping; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(mirror); gl.setClearColor(0, 0); gl.clear(); gl.render(scene, cam); gl.setRenderTarget(null); gl.toneMapping = tm;
-    others.forEach((c) => { c.visible = true; }); crew.scale.y = 1; key.position.y = ky; key.castShadow = true; scene.environmentRotation.x = 0;
+    others.forEach((c) => { c.visible = true; }); crew.scale.y = guest.scale.y = 1; guest.position.y = LOW; key.position.y = ky; key.castShadow = true; scene.environmentRotation.x = 0;
     if (shadows || now < awake) gl.shadowMap.needsUpdate = true;
     gl.setClearColor(0x1b0f0a, 1); gl.clear(); gl.render(back, far); gl.clearDepth(); gl.render(scene, cam);
   }
@@ -311,7 +329,9 @@ export function createRoom(canvas, onTap) {
   return {
     setTheme, show: (s, animate) => show(s, animate),
     refresh() { if (state) { const s = state; marksDone = false; show(s, false); } },
-    seat(on) { seat = on; if (on) { yaw = 0; pitch = null; } zoom = 1; wake(); },
+    view(v) { seat = v > 0; across = v === 2; if (seat) { yaw = 0; pitch = null; } zoom = 1; wake(); },   // 0 above, 1 the board, 2 face to face
+    // pictures of whoever sits across: looking up, and studying the board
+    async rival(look, think) { if (!look) { rival = null; return wake(); } const [a, b] = await Promise.all([tex(look), tex(think)]); for (const t of [a, b]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; gu.A.value = a; gu.B.value = b; rival = true; mood = state?.think ? 1 : 0; wake(); },
     pads(top, bottom) { pad = { top, bottom }; wake(); },
     knock(f) { onKnock = f; },
     // a still of the scene, used to make the page's own pictures
