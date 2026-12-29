@@ -1,0 +1,1 @@
+{ "name": "House Glover Chess", "short_name": "Chess", "display": "standalone", "scope": "/chess/", "background_color": "#3a1c10", "theme_color": "#3a1c10", "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }] }

@@ -6,6 +6,7 @@
 <meta property="og:title" content="House Glover Chess"><meta property="og:description" content="Pull up a chair. Your move.">
 <meta property="og:image" content="https://path-and-pace.com/chess/share.jpg"><meta property="og:url" content="https://path-and-pace.com/chess/"><meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&display=swap">
@@ -50,12 +51,31 @@ h1 span+span{margin-left:11px}
 #themes button{position:relative;aspect-ratio:1.45;border-radius:8px;overflow:hidden;background:var(--deep) 50%/cover;box-shadow:0 0 0 1.5px var(--m2),0 6px 14px #000a}
 #themes [aria-pressed=true]{box-shadow:0 0 0 3.5px #fff,0 6px 14px #000a}
 #themes b{position:absolute;inset:auto 0 0;padding:28px 0 8px;font-size:16px;font-weight:600;background:linear-gradient(#0000,var(--deep) 70%)}
-#sound,.wide{display:block;width:100%;height:50px;margin-top:13px}
+.wide{display:block;width:100%;height:50px;margin-top:13px}
 #levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#levels button{height:50px}
 .sheet p{margin:18px 0 9px}
 #promo .row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
 #promo .row button{height:124px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9px;font-size:15px}
-#promo i{width:72px;height:86px;background:url(icons.webp) 0 0/400% 800%}
+#promo i,.who i{width:72px;height:86px;background:url(icons.webp) 0 0/600% 800%}
+.wide:first-of-type{margin-top:0}
+.line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;height:56px;margin-top:10px}.line b{font-weight:600;font-size:18px}.line span{overflow:hidden;text-overflow:ellipsis;font-size:15.5px}
+#bellText p{margin:0 0 12px;font-size:17px;line-height:1.38}#bellText ol{margin:0 0 6px;padding-left:24px;font-size:17px;line-height:1.38}#bellText li{margin-bottom:9px}
+#guideSheet>div{display:flex;flex-direction:column;max-height:calc(100% - 24px)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tabs button{height:44px}
+.k[aria-selected=true]{background:var(--metal);color:var(--mi)}
+#page{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;flex:1 1 auto;outline:0;padding:0 3px}#guideDone{flex:none}
+#page p{margin:0;font-size:16px;line-height:1.36}
+.who{display:grid;grid-template-columns:auto 1fr 84px;align-items:center;gap:6px 12px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--m2) 45%,#0000)}.who:first-child{border-top:0}
+.who .pair{display:flex}.who .pair{margin:-10px 0 0 -20px}.who i{width:84px;height:100px}.who i+i{margin-left:-38px}.who p{grid-column:1/-1}
+.who h3,.rule h3{margin:0 0 3px;font-size:19px;font-weight:600;line-height:1.15}.who h3 span{display:block;font-size:15px;color:var(--m1)}
+.hops{display:grid;grid-template-columns:repeat(5,1fr);width:82px;height:82px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px var(--m2)}
+.hops u{display:flex;align-items:center;justify-content:center;background:#ffffff17}.hops u:nth-child(even){background:#0006}
+.hops u::after{content:"";width:9px;height:9px;border-radius:50%}.hops .go::after{background:#fff}.hops .hit::after{background:#ff5a36}.hops .me::after{width:13px;height:13px;border-radius:3px;background:var(--m2)}
+#start{display:grid;grid-template-columns:repeat(8,1fr);border-radius:5px;box-shadow:0 0 0 2px var(--m2),0 6px 16px #0009;margin:26px 2px 14px}
+#start u{position:relative;aspect-ratio:1;background-size:800% 800%;overflow:visible}#start i{position:absolute;left:-22%;bottom:-6%;width:144%;height:172%;background:url(icons.webp) 0 0/600% 800%;z-index:1;filter:drop-shadow(1px 2px 1px #000a)}
+#start .q::before,#start .kk::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ff5a36}#start .kk::before{box-shadow:inset 0 0 0 3px #fff}
+#page .key{display:flex;gap:18px;margin-bottom:11px;font-weight:600}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border-radius:3px;box-shadow:inset 0 0 0 3px #ff5a36}.key span+span::before{box-shadow:inset 0 0 0 3px #fff}
+.rule{padding:11px 0;border-top:1px solid color-mix(in srgb,var(--m2) 45%,#0000)}.rule:first-child{border-top:0;padding-top:2px}
 #load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:radial-gradient(90% 70% at 50% 40%,#0000,#0008),url(top3.jpg) 50%/600px var(--deep);transition:opacity .6s;text-align:center;padding:24px}
 #load.off{opacity:0;pointer-events:none}
 #load .mark{font-size:19px}
@@ -70,8 +90,11 @@ h1 span+span{margin-left:11px}
 <div id="cells" role="group" aria-label="Chess board"></div>
 <div class="bar" id="top"><h1 class="plate" id="score">JG vs Jo</h1><span class="mark">HOUSE GLOVER</span><button class="k" id="pov">Above</button></div>
 <div class="bar" id="low"><p id="status" aria-live="polite">Loading the game</p>
-<div id="tools"><button class="k" id="who">Opponent</button><button class="k" id="rooms">Rooms</button><button class="k" id="back">Take back</button><button class="k" id="fresh">New game</button></div></div>
-<div class="sheet" id="roomSheet" hidden><div role="dialog" aria-label="Rooms"><h2>Pick a room</h2><div id="themes"></div><button class="k" id="sound"></button></div></div>
+<div id="tools"><button class="k" id="who">Opponent</button><button class="k" id="back">Take back</button><button class="k" id="fresh">New game</button><button class="k" id="menu">Menu</button></div></div>
+<div class="sheet" id="roomSheet" hidden><div role="dialog" aria-label="Rooms"><h2>Pick a room</h2><div id="themes"></div></div></div>
+<div class="sheet" id="menuSheet" hidden><div role="dialog" aria-label="Menu"><h2>Menu</h2><button class="k wide line" id="guide"><b>Guide</b><span>Pieces, set-up and rules</span></button><button class="k wide line" id="rooms"><b>Room</b><span id="roomName"></span></button><button class="k wide line" id="bell"><b>Notifications</b><span id="bellState"></span></button><button class="k wide line" id="sound"><b>Sound</b><span id="soundState"></span></button></div></div>
+<div class="sheet" id="bellSheet" hidden><div role="dialog" aria-label="Notifications"><h2 id="bellTitle"></h2><div id="bellText"></div><button class="k wide" id="bellGo"></button></div></div>
+<div class="sheet" id="guideSheet" hidden><div role="dialog" aria-label="Guide"><div class="tabs" role="tablist"><button class="k" role="tab">Pieces</button><button class="k" role="tab">Set-up</button><button class="k" role="tab">Rules</button></div><div id="page" tabindex="0"></div><button class="k wide" id="guideDone">Back to the board</button></div></div>
 <div class="sheet" id="whoSheet" hidden><div role="dialog" aria-label="Opponent"><h2>Who are you playing?</h2><button class="k wide" id="friend" style="margin-top:0"></button><p>Solo, against the computer</p><div id="levels"></div></div></div>
 <div class="sheet" id="promo" hidden><div role="dialog" aria-label="Promotion"><h2>Trade your pawn for</h2><div class="row"></div></div></div>
 <div id="load"><span class="mark">HOUSE GLOVER</span><span id="loadText">Setting the table</span></div>
@@ -221,7 +244,7 @@ function draw(move) {
   $('promo').hidden = !promo;
   $('promo').querySelector('.row').replaceChildren(...(promo || []).map((m) => {
     const b = document.createElement('button'), i = document.createElement('i'), k = PLAIN[KINDS.indexOf(m.promotion)]; b.className = 'k';
-    i.style.backgroundPosition = `${'qrbn'.indexOf(m.promotion) / 3 * 100}% ${(theme * 2 + (m.color === 'b')) / 7 * 100}%`; b.append(i, k[0].toUpperCase() + k.slice(1));
+    i.style.backgroundPosition = `${KINDS.indexOf(m.promotion) * 20}% ${(theme * 2 + (m.color === 'b')) / 7 * 100}%`; b.append(i, k[0].toUpperCase() + k.slice(1));
     b.onclick = () => save({ ...doc, moves: [...doc.moves, m.san] }); return b;
   }));
   const play = !busy && live();
@@ -232,7 +255,7 @@ function draw(move) {
   const pal = me === 'JG' ? 'Jo' : 'JG'; $('friend').hidden = link === 'none'; $('friend').textContent = nudge ? `${pal} made a move. Go play` : `${pal}, on two phones`; $('friend').setAttribute('aria-pressed', !solo);
   [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', solo && i === level));
   [...$('themes').children].forEach((b, i) => b.setAttribute('aria-pressed', i === theme));
-  $('sound').textContent = sound ? 'Sound is on' : 'Sound is off'; $('sound').setAttribute('aria-pressed', sound);
+  $('soundState').textContent = sound ? 'On' : 'Off'; $('roomName').textContent = THEMES[theme][0]; $('bellState').textContent = BELL[bell][0]; $('bell').hidden = link !== 'shared';
 }
 
 $('pov').onclick = () => { pov = !pov; keep('hg-pov', pov ? 1 : 0); room?.seat(pov); draw(); };
@@ -247,12 +270,12 @@ $('fresh').onclick = () => {
   const w = winner(), a = solo ? me : 'JG', b = other(a);   // a finished game goes on the score, and the other side starts next
   save({ white: other(doc.white), moves: [], [a]: doc[a] + (w === a), [b]: doc[b] + (w === b) });
 };
-$('who').onclick = () => { $('whoSheet').hidden = false; }; $('rooms').onclick = () => { $('roomSheet').hidden = false; };
+$('who').onclick = () => { $('whoSheet').hidden = false; }; $('menu').onclick = () => { $('menuSheet').hidden = false; draw(); }; $('rooms').onclick = () => { $('menuSheet').hidden = true; $('roomSheet').hidden = false; };
 $('friend').onclick = () => { $('whoSheet').hidden = true; go(false); };
 $('sound').onclick = () => { sound = !sound; keep('hg-sound', sound ? 1 : 0); draw(); knock(); };
 for (const s of document.querySelectorAll('.sheet')) s.onclick = (e) => { if (e.target === s && performance.now() - opened > 400) { s.hidden = true; if (s.id === 'promo') { promo = null; draw(); } } };
 addEventListener('hashchange', () => location.reload());
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('roomSheet').hidden = $('whoSheet').hidden = true; if (promo) { promo = null; draw(); } } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { for (const s of ['roomSheet', 'whoSheet', 'menuSheet', 'bellSheet', 'guideSheet']) $(s).hidden = true; if (promo) { promo = null; draw(); } } });
 
 /* ---- a wooden knock when a piece lands ---- */
 let audio = null, thud = null;
@@ -265,9 +288,9 @@ function knock() {
 
 /* ---- the two-phone game ---- */
 // Each player's own link ends in #k=<their key>. The key stays in the address, so a home screen shortcut keeps working.
-const KEY = () => { const k = (location.hash.match(/k=([\w-]{16,64})/) || [])[1]; if (k) keep('hg-key', k); return k || read('hg-key'); };
-async function api(method, body, q = '') {
-  const r = await fetch('api/game' + q, { method, cache: 'no-store', headers: { 'x-chess-key': KEY(), ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body) });
+const KEY = () => { const k = (location.hash.match(/k=([\w-]{16,64})/) || [])[1]; if (k) { keep('hg-key', k); try { document.cookie = `hg-key=${k}; path=/chess; max-age=31536000; secure; samesite=strict`; } catch {} } return k || read('hg-key') || (document.cookie.match(/hg-key=([\w-]{16,64})/) || [])[1]; };
+async function api(method, body, q = '', at = 'game', extra) {
+  const r = await fetch('api/' + at + q, { method, cache: 'no-store', headers: { 'x-chess-key': KEY(), 'x-chess-looking': '1', ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body), ...extra });
   if (r.status === 401 || r.status === 409) return { status: r.status, ...(await r.json()) }; if (!r.ok) throw new Error(r.status); return { status: 200, ...(await r.json()) };
 }
 const table = {   // the shared game, kept on the site; asks for news often while someone is looking
@@ -275,7 +298,7 @@ const table = {   // the shared game, kept on the site; asks for news often whil
   async set(d) { const r = await api('PUT', d); if (r.status !== 200) throw new Error(r.status); },
   onSnapshot(news, fail) {
     let rev = -1, quiet = 0, t = 0, misses = 0;
-    const look = async () => { clearTimeout(t); if (document.hidden) return;
+    const look = async () => { clearTimeout(t); if (document.hidden) { api('POST', {}, '', 'away', { keepalive: true }).catch(() => {}); return; } navigator.clearAppBadge?.().catch(() => {});
       try { const r = await api('GET', null, '?rev=' + rev); misses = 0; quiet++; if (r.game) { rev = r.game.rev; quiet = 0; const g = r.game; news({ exists: true, data: () => g }); } else if (link === 'lost') { rev = -1; quiet = 0; } }
       catch (e) { if (++misses > 2) fail(e); }
       clearTimeout(t); t = setTimeout(look, quiet < 130 ? 2300 : 11000); };
@@ -305,6 +328,89 @@ async function connect() {
 }
 const other2 = () => (me === 'JG' ? 'Jo' : 'JG');
 
+/* ---- notifications ---- */
+// off, on, home (iPhone: has to be on the home screen first), blocked, none (this browser can't)
+const BELL = { off: ['Off'], on: ['On'], home: ['Off'], blocked: ['Blocked'], none: ["Can't on this browser"] };
+let bell = 'none', bellBusy = false;
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const HOME = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function bellCheck() {
+  if (link !== 'shared' && link !== 'loading') return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) bell = APPLE && !HOME ? 'home' : 'none';
+  else if (Notification.permission === 'denied') bell = 'blocked';
+  else {
+    const reg = await navigator.serviceWorker.register('sw.js'), sub = await reg.pushManager.getSubscription();
+    bell = sub && Notification.permission === 'granted' ? 'on' : 'off';
+    if (bell === 'on') api('POST', sub.toJSON(), '', 'push').catch(() => {});   // keep the saved address fresh
+  }
+  draw();
+}
+function bellShow(title, html, go) { $('menuSheet').hidden = true; $('bellSheet').hidden = false; $('bellTitle').textContent = title; $('bellText').innerHTML = html; $('bellGo').textContent = go; $('bellGo').disabled = false; }
+$('bell').onclick = () => {
+  const pal = other2();
+  if (bell === 'home') bellShow('Put Chess on your home screen first', `<p>iPhone only allows notifications from home screen apps. It takes about ten seconds.</p><ol><li>Open this page in Safari and tap the Share button.</li><li>Tap Add to Home Screen, then Add.</li><li>Open Chess from your home screen. Go to Menu, then Notifications.</li></ol>`, 'Got it');
+  else if (bell === 'blocked') bellShow('Notifications are blocked', '<p>This phone was told not to allow them. Open your phone\'s Settings, find Chess or this browser, and turn notifications back on.</p>', 'Got it');
+  else if (bell === 'none') bellShow('Not on this browser', '<p>This browser can\'t show notifications. Open your link in Safari on iPhone, or Chrome on Android.</p>', 'Got it');
+  else if (bell === 'on') bellShow('Notifications are on', `<p>This phone buzzes when ${pal} moves and you aren't at the board.</p>`, 'Turn off');
+  else bellShow('Know when it\'s your move', `<p>This phone buzzes when ${pal} moves and you aren't at the board.</p>`, 'Turn on');
+};
+$('bellGo').onclick = async () => {
+  if (bell !== 'on' && bell !== 'off') { $('bellSheet').hidden = true; return; }
+  if (bellBusy) return; bellBusy = true; $('bellGo').disabled = true;
+  try {
+    const ask = bell === 'off' ? Notification.requestPermission() : null;   // has to start inside the tap
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    if (bell === 'on') { const sub = await reg.pushManager.getSubscription(); if (sub) { await api('DELETE', { endpoint: sub.endpoint }, '', 'push').catch(() => {}); await sub.unsubscribe(); } bell = 'off'; $('bellSheet').hidden = true; }
+    else if (await ask !== 'granted') { bell = Notification.permission === 'denied' ? 'blocked' : 'off'; $('bellSheet').hidden = true; if (bell === 'blocked') $('bell').onclick(); }
+    else {
+      const { key } = await api('GET', null, '', 'push'), old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64(key) });
+      const r = await api('POST', { ...sub.toJSON(), hello: true }, '', 'push');
+      if (!r.ok) { await sub.unsubscribe(); throw new Error('push ' + r.status); }
+      bell = 'on'; bellShow("You're set", '<p>A test notification is on its way to this phone.</p>', 'Done'); $('bellGo').onclick = ((was) => () => { $('bellSheet').hidden = true; $('bellGo').onclick = was; })($('bellGo').onclick);
+    }
+  } catch (e) { console.error(e); bellShow("That didn't turn on", '<p>Check your connection and try again.</p>', 'Try again'); }
+  bellBusy = false; $('bellGo').disabled = false; draw();
+};
+
+/* ---- the guide ---- */
+const HOW = [
+  ['Cross on top, the tallest piece. Moves one square any way. Lose him and the game is over.', (x, y) => Math.max(Math.abs(x), Math.abs(y)) === 1],
+  ['Crown with a small ball on top. Moves any distance, straight or diagonal. Your strongest piece.', (x, y) => !x || !y || Math.abs(x) === Math.abs(y)],
+  ['Rounded top with a slit. Moves any distance on a diagonal, so it stays on one color.', (x, y) => Math.abs(x) === Math.abs(y)],
+  ['The horse. Two squares one way, then one to the side. The only piece that jumps over others.', (x, y) => Math.abs(x * y) === 2],
+  ['The castle tower. Moves any distance in a straight line.', (x, y) => !x || !y],
+  ['The small ones in front. One square forward, or two on its first move. Captures one square diagonally.', (x, y) => !x && (y === 1 || y === 2), (x, y) => Math.abs(x) === 1 && y === 1]
+];
+const RULES = [
+  ['The goal', "Trap the other king so he can't escape. That's checkmate, and the game ends."],
+  ['Taking turns', 'The light side always moves first. Tap a piece and its legal squares light up, then tap where it goes. A red square is a capture.'],
+  ['Check', 'Your king is under attack and his square glows red. You have to fix it right away: move him, block it, or take the attacker.'],
+  ['Castling', "A two-piece move that tucks your king away. He slides two squares toward a rook, and the rook hops to his other side. Neither one can have moved yet, nothing can be between them, and he can't start in, pass through or land in check. Tap the king, then the lit square two over."],
+  ['Reaching the far side', 'A pawn that makes it all the way across trades in for a queen, rook, bishop or knight. You pick.'],
+  ['En passant', "If a pawn jumps two squares and lands right beside yours, you can take it as if it had only moved one. You have to do it on your very next move. The square lights up when it's allowed."],
+  ['Draws', "Nobody wins if the player to move isn't in check but has no legal move, if neither side has enough pieces left to checkmate, if the same position comes up three times, or after 50 moves each with no capture or pawn move."]
+];
+const icon = (k, dark) => `<i style="background-position:${k * 20}% ${(theme * 2 + dark) / 7 * 100}%"></i>`;
+const hops = (go, hit) => `<div class="hops" aria-hidden="true">${[...Array(25)].map((_, i) => { const x = i % 5 - 2, y = 2 - (i / 5 | 0); return `<u class="${!x && !y ? 'me' : hit?.(x, y) ? 'hit' : go(x, y) ? 'go' : ''}"></u>`; }).join('')}</div>`;
+function guide(tab) {
+  [...document.querySelectorAll('.tabs button')].forEach((b, i) => b.setAttribute('aria-selected', i === tab));
+  const p = $('page'); p.scrollTop = 0;
+  if (tab === 0) p.innerHTML = HOW.map(([t, go, hit], k) => `<div class="who"><div class="pair">${icon(k, 0)}${icon(k, 1)}</div><div><h3>${PLAIN[k][0].toUpperCase() + PLAIN[k].slice(1)}${theme ? `<span>${THEMES[theme][1][k]}</span>` : ''}</h3></div>${hops(go, hit)}<p>${t}</p></div>`).join('');
+  if (tab === 1) {
+    const dark = nameOf('w') !== me, g = new Chess();
+    p.innerHTML = `<div id="start">${[...Array(64)].map((_, i) => { const r = i >> 3, c = i & 7, R = dark ? 7 - r : r, C = dark ? 7 - c : c, q = g.get('abcdefgh'[C] + (8 - R)); return `<u class="${q?.type === 'q' ? 'q' : q?.type === 'k' ? 'kk' : ''}" style="background-image:url(m${theme + 1}.jpg);background-position:${(((r + c) % 2 ? 5 : 0) + (c % 3)) / 7 * 100}% ${((r * 3 + c) % 8) / 7 * 100}%">${q ? icon(KINDS.indexOf(q.type), +(q.color === 'b')) : ''}</u>`; }).join('')}</div><p class="key"><span>Queen</span><span>King</span></p>
+<div class="rule"><h3>Queen on her own color</h3><p>The light queen starts on a light square and the dark queen on a dark square. The king stands next to her.</p></div>
+<div class="rule"><h3>Why it looks swapped</h3><p>The queens face each other across the board, and so do the kings. So the light side sees the queen left of the king, and the dark side sees her on the right. This picture is from your seat.</p></div>
+<div class="rule"><h3>The rest of the row</h3><p>From the corners in: rook, knight, bishop. Pawns fill the row in front. Each player has a light square in the right-hand corner.</p></div>`;
+  }
+  if (tab === 2) p.innerHTML = RULES.map(([a, b]) => `<div class="rule"><h3>${a}</h3><p>${b}</p></div>`).join('');
+}
+document.querySelectorAll('.tabs button').forEach((b, i) => { b.onclick = () => guide(i); });
+$('guide').onclick = () => { $('menuSheet').hidden = true; $('guideSheet').hidden = false; guide(0); };
+$('guideDone').onclick = () => { $('guideSheet').hidden = true; };
+
 /* ---- open the room ---- */
 let dressing = 0;
 async function dress() {
@@ -315,7 +421,7 @@ async function dress() {
   clearTimeout(slow); if (id === dressing) requestAnimationFrame(() => setTimeout(() => $('load').classList.add('off'), 60));
 }
 draw();
-connect().catch(() => { link = 'lost'; draw(); });
+connect().then(bellCheck).catch((e) => { console.error(e); if (link === 'loading') link = 'lost'; draw(); });
 try {
   const { createRoom } = await import('./room.js');
   room = createRoom($('view'), tap); window.__room = room;
