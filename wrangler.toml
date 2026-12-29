@@ -12,3 +12,9 @@ database_id = "6154d0fa-9b39-405f-b0fc-086707f6597a"
 [[kv_namespaces]]
 binding = "FILES"
 id = "5260fc3358dc49909e2c6b503e9e5ed4"
+
+# House Glover Chess (/chess): the shared game between the two players.
+[[d1_databases]]
+binding = "CHESS"
+database_name = "house-glover-chess"
+database_id = "4decb58e-389f-459d-925b-b131fd1e03b8"
