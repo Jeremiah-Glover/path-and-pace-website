@@ -13,6 +13,7 @@ const CANONICALS = [
 // legacy/alternate path -> canonical target (matched case-insensitively)
 const ALIASES = {
   '/privacy-policy': '/BossUpTheApp-Privacy-Policy',
+  '/chess': '/chess',
 };
 
 export async function onRequest(context) {

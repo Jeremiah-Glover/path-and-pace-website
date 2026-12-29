@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>House Glover Chess</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Pull up a chair. Your move.">
+<meta property="og:title" content="House Glover Chess"><meta property="og:description" content="Pull up a chair. Your move.">
+<meta property="og:image" content="https://path-and-pace.com/chess/share.jpg"><meta property="og:url" content="https://path-and-pace.com/chess/"><meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fff;background:#2a1a12;font:500 17px/1.2 Jost,"Century Gothic",Futura,sans-serif;-webkit-user-select:none;user-select:none}
+.t0{--deep:#0c3a3e;--m1:#fbf5e2;--m2:#dccfa9;--m3:#a39468;--mi:#0c3a3e}
+.t1{--deep:#4c1018;--m1:#f7f4f2;--m2:#c9c4c2;--m3:#8d8583;--mi:#3a0c13}
+.t2{--deep:#12393d;--m1:#ffdcc0;--m2:#e3a57c;--m3:#a5633d;--mi:#10282b}
+.t3{--deep:#3a1c10;--m1:#f3dca6;--m2:#d9b56d;--m3:#b08341;--mi:#2f1708}
+body{--metal:linear-gradient(165deg,var(--m1),var(--m2) 45%,var(--m3))}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0009,#0000 17%,#0000 76%,#0009),radial-gradient(100% 75% at 50% 48%,#0000 55%,#0007)}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.bar{position:fixed;left:0;right:0;margin:auto;max-width:760px;padding:0 14px;pointer-events:none}
+.bar>*{pointer-events:auto}
+#top{top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
+#low{bottom:max(14px,env(safe-area-inset-bottom));text-align:center}
+.plate,[aria-pressed=true].k{background:var(--metal);color:var(--mi);box-shadow:inset 0 1px #fff9,inset 0 -1px #0005,0 3px 9px #000a;text-shadow:0 1px #fff5}
+h1{padding:7px 12px 8px;border-radius:5px;font-size:16px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+h1 span+span{margin-left:11px}
+.mark{font-size:13px;font-weight:600;letter-spacing:.17em;color:var(--m1);text-shadow:0 1px 4px #000;white-space:nowrap}
+.k{border-radius:6px;background:linear-gradient(#ffffff1c,#0000 45%),color-mix(in srgb,var(--deep) 86%,#0000);box-shadow:inset 0 0 0 1.5px var(--m2),0 3px 10px #0009;font-weight:600;white-space:nowrap}
+.k:active{transform:translateY(1px)}
+#pov{height:42px;padding:0 14px}
+#status{min-height:25px;margin-bottom:12px;font-size:20px;font-weight:600;text-shadow:0 1px 5px #000,0 0 14px #000a}
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:auto}
+#tools button{position:relative;height:46px;font-size:15.5px}
+#who.new::after{content:"";position:absolute;top:-5px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ff5a36;box-shadow:0 0 0 2px #fff}
+.sheet{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:#0008}
+.sheet>div{width:min(100%,560px);margin:12px;padding:18px 18px 20px;border-radius:14px;background:linear-gradient(#ffffff14,#0000 40%),url(top0.jpg) 50%/420px var(--deep);background-blend-mode:normal,multiply;box-shadow:inset 0 0 0 1.5px var(--m2),0 24px 60px #000c;animation:rise .22s ease-out}
+.t0 .sheet>div{background-image:linear-gradient(#0003,#0006),url(top0.jpg)}.t1 .sheet>div{background-image:linear-gradient(#0003,#0006),url(top1.jpg)}.t2 .sheet>div{background-image:linear-gradient(#0003,#0006),url(top2.jpg)}.t3 .sheet>div{background-image:linear-gradient(#0003,#0006),url(top3.jpg)}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:21px;font-weight:600;margin-bottom:14px;text-shadow:0 1px 3px #000a}
+#themes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#themes button{position:relative;aspect-ratio:1.45;border-radius:8px;overflow:hidden;background:var(--deep) 50%/cover;box-shadow:0 0 0 1.5px var(--m2),0 6px 14px #000a}
+#themes [aria-pressed=true]{box-shadow:0 0 0 3.5px #fff,0 6px 14px #000a}
+#themes b{position:absolute;inset:auto 0 0;padding:28px 0 8px;font-size:16px;font-weight:600;background:linear-gradient(#0000,var(--deep) 70%)}
+#sound,.wide{display:block;width:100%;height:50px;margin-top:13px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#levels button{height:50px}
+.sheet p{margin:18px 0 9px}
+#promo .row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#promo .row button{height:124px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9px;font-size:15px}
+#promo i{width:72px;height:86px;background:url(icons.webp) 0 0/400% 800%}
+#load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:radial-gradient(90% 70% at 50% 40%,#0000,#0008),url(top3.jpg) 50%/600px var(--deep);transition:opacity .6s;text-align:center;padding:24px}
+#load.off{opacity:0;pointer-events:none}
+#load .mark{font-size:19px}
+#cells{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:700px) and (max-height:620px){#status{margin-bottom:8px}}
+@media (max-width:520px){#top .mark{position:absolute;top:54px;left:0;right:0;text-align:center;pointer-events:none}}
+@media (max-width:370px){#tools button{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body class="t3">
+<div id="stage"><canvas id="view" aria-hidden="true"></canvas></div>
+<div id="cells" role="group" aria-label="Chess board"></div>
+<div class="bar" id="top"><h1 class="plate" id="score">JG vs Jo</h1><span class="mark">HOUSE GLOVER</span><button class="k" id="pov">Above</button></div>
+<div class="bar" id="low"><p id="status" aria-live="polite">Loading the game</p>
+<div id="tools"><button class="k" id="who">Opponent</button><button class="k" id="rooms">Rooms</button><button class="k" id="back">Take back</button><button class="k" id="fresh">New game</button></div></div>
+<div class="sheet" id="roomSheet" hidden><div role="dialog" aria-label="Rooms"><h2>Pick a room</h2><div id="themes"></div><button class="k" id="sound"></button></div></div>
+<div class="sheet" id="whoSheet" hidden><div role="dialog" aria-label="Opponent"><h2>Who are you playing?</h2><button class="k wide" id="friend" style="margin-top:0"></button><p>Solo, against the computer</p><div id="levels"></div></div></div>
+<div class="sheet" id="promo" hidden><div role="dialog" aria-label="Promotion"><h2>Trade your pawn for</h2><div class="row"></div></div></div>
+<div id="load"><span class="mark">HOUSE GLOVER</span><span id="loadText">Setting the table</span></div>
+<script src="chess.js"></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const KINDS = 'kqbnrp', PLAIN = ['king', 'queen', 'bishop', 'knight', 'rook', 'pawn'], LEVELS = ['Easy', 'Medium', 'Hard'], PC = 'Computer';
+const THEMES = [
+  ['Standard', ['King', 'Queen', 'Bishop', 'Knight', 'Rook', 'Pawn']],
+  ['Philharmonic', ['Conductor', 'Harp', 'Violin', 'French horn', 'Timpani', 'Hand bell']],
+  ['Atlanta', ['Skyscraper', 'Capitol', 'Church', 'Envista', 'Hotel tower', 'Peach']],
+  ['House Glover', ['Honey badger', 'Leopard', 'Crowned crane', 'Zebra', 'Elephant', 'Honeybee']]
+];
+const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const START = { rev: 0, white: 'JG', moves: [], JG: 0, Jo: 0 };
+
+let pov = read('hg-pov') !== '0', theme = +(read('hg-theme') ?? 3), sound = read('hg-sound') !== '0', level = +(read('hg-level') ?? 1);
+let game = new Chess(), doc = { ...START }, me = 'JG', ref = null, sel = null, promo = null, busy = false, note = '', armed = 0, room = null;
+// link: how the two-phone game is doing: loading, shared, watch (can see, can't move), lost, none (no shared game here)
+// solo: this phone against the computer, with its own saved game
+let link = 'loading', shared = null, solo = read('hg-solo') === '1', job = 0, thinking = false, nudge = false;
+if (!THEMES[theme]) theme = 3; if (!LEVELS[level]) level = 1;
+
+const other = (n) => (solo ? (n === me ? PC : me) : n === 'JG' ? 'Jo' : 'JG');
+const nameOf = (color) => (color === 'w' ? doc.white : other(doc.white));
+const turnName = () => nameOf(game.turn());
+const winner = () => (game.in_checkmate() ? other(turnName()) : null);
+const live = () => solo || link === 'shared';
+const canMove = () => !busy && !game.game_over() && live() && turnName() === me;
+
+function load(d) {
+  const g = new Chess(), moves = Array.isArray(d.moves) ? d.moves : [];
+  for (const m of moves) if (!g.move(String(m))) break;
+  const a = solo ? me : 'JG', b = other(a);
+  doc = { rev: +d.rev || 0, white: d.white === b ? b : a, moves: g.history(), [a]: +d[a] || 0, [b]: +d[b] || 0 };
+  game = g; sel = promo = null;
+}
+// the solo game is saved without names, so it still opens if this phone's name changes
+const soloLoad = () => { let s = {}; try { s = JSON.parse(read('hg-solo-game')) || {}; } catch {} load({ rev: s.rev, white: s.mine === false ? PC : me, moves: s.moves, [me]: s.won, [PC]: s.lost }); };
+const soloKeep = () => keep('hg-solo-game', JSON.stringify({ rev: doc.rev, mine: doc.white === me, moves: doc.moves, won: doc[me], lost: doc[PC] }));
+
+async function save(next) {
+  const before = doc;
+  next = { ...next, rev: doc.rev + 1 };
+  note = ''; load(next);
+  if (solo) { soloKeep(); draw(true); return reply(); }
+  busy = true; draw(true);
+  try {
+    const now = await ref.get(), cur = now.exists ? now.data() : START;
+    if ((+cur.rev || 0) !== before.rev) { shared = cur; if (!solo) { load(cur); note = 'The game had moved on. Look again'; } }
+    else { await ref.set(next); shared = next; }
+  } catch { if (!solo) { load(before); note = "That didn't save. Try again"; } }
+  busy = false; draw(true);
+}
+
+/* ---- the computer ---- */
+let worker = null, plain = null;
+function ask(q) {
+  const here = () => (plain ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'house.js'; s.onload = ok; s.onerror = no; document.head.append(s); })).then(() => new Promise((ok) => setTimeout(() => ok(self.HousePick(q)), 60)));
+  if (worker === false) return here();
+  return new Promise((ok, no) => {
+    try { worker ??= new Worker('house.js'); } catch { worker = false; return here().then(ok, no); }
+    const bad = () => { if (worker) worker.terminate(); worker = false; here().then(ok, no); }, late = setTimeout(bad, 6000);
+    worker.onmessage = (e) => { if (e.data.id === q.id) { clearTimeout(late); ok(e.data.san); } };
+    worker.onerror = (e) => { e.preventDefault?.(); clearTimeout(late); bad(); };
+    worker.postMessage(q);
+  });
+}
+async function reply() {
+  const id = ++job; thinking = false;
+  if (!solo || game.game_over() || turnName() === me) return draw();
+  thinking = true; draw();
+  const seen = {}, g = new Chess(), key = (x) => x.fen().split(' ').slice(0, 4).join(' ');
+  for (const m of doc.moves) { g.move(m); seen[key(g)] = 1; }
+  const moves = g.moves({ verbose: true }).map((m) => { g.move(m.san); const rep = !!seen[key(g)]; g.undo(); return { san: m.san, from: m.from, to: m.to, flags: m.flags, promotion: m.promotion, rep }; });
+  const t = performance.now();
+  try {
+    const san = await ask({ id, fen: game.fen(), moves, level });
+    await new Promise((ok) => setTimeout(ok, Math.max(0, 950 - (performance.now() - t))));
+    if (id !== job || !solo) return;
+    thinking = false; load({ ...doc, rev: doc.rev + 1, moves: [...doc.moves, san] }); soloKeep(); draw(true);
+  } catch { if (id === job) { thinking = false; note = "The computer didn't answer. Tap Take back"; draw(); } }
+}
+
+function tap(sq) {
+  if (promo || !canMove()) return;
+  note = '';
+  if (sel) {
+    const m = game.moves({ square: sel, verbose: true }).filter((x) => x.to === sq);
+    if (m.length > 1) { promo = m; return draw(); }
+    if (m.length) return save({ ...doc, moves: [...doc.moves, m[0].san] });
+  }
+  const p = game.get(sq);
+  sel = p && p.color === game.turn() && sq !== sel ? sq : null;
+  draw(true);
+}
+
+function statusText() {
+  if (!solo && link === 'loading') return 'Loading the game';
+  if (!solo && link === 'lost') return "Can't reach the game. Check your connection";
+  if (note) return note;
+  if (sel) {
+    const k = KINDS.indexOf(game.get(sel).type), n = THEMES[theme][1][k];
+    return theme ? `${n} is the ${PLAIN[k]}` : n;
+  }
+  const w = winner(), t = turnName(), mine = live() && t === me;
+  if (w) return live() && w === me ? 'Checkmate. You win' : `Checkmate. ${w} wins`;
+  if (game.in_draw()) return "It's a draw";
+  if (thinking) return 'Computer is thinking';
+  if (game.in_check()) return mine ? "You're in check" : `${t} is in check`;
+  return mine ? 'Your move' : `${t}'s move`;
+}
+
+/* ---- page parts ---- */
+const cells = [...Array(64)].map((_, i) => { const b = document.createElement('button'); b.dataset.sq = 'abcdefgh'[i & 7] + (8 - (i >> 3)); b.tabIndex = -1; b.onclick = () => tap(b.dataset.sq); $('cells').append(b); return b; });
+THEMES.forEach(([label], i) => {
+  const b = document.createElement('button'), n = document.createElement('b'); b.className = 't' + i; b.style.backgroundImage = `url(card${i}.jpg)`; n.textContent = label; b.append(n);
+  b.onclick = () => { theme = i; keep('hg-theme', i); $('roomSheet').hidden = true; dress(); }; $('themes').append(b);
+});
+LEVELS.forEach((label, i) => { const b = document.createElement('button'); b.className = 'k'; b.textContent = label; b.onclick = () => { level = i; keep('hg-level', i); $('whoSheet').hidden = true; go(true); }; $('levels').append(b); });
+
+function go(alone) {   // sit down with the computer, or go back to the other person
+  if (alone && solo) { draw(); if (thinking) reply(); return; }
+  if (!alone && !solo) return draw();
+  if (busy) return;
+  solo = alone; keep('hg-solo', solo ? 1 : 0); job++; thinking = false; note = ''; sel = promo = null; disarm();
+  if (solo) { soloLoad(); draw(); reply(); } else { nudge = false; load(shared || START); draw(); }
+}
+let opened = 0;
+const disarm = () => { clearTimeout(armed); armed = 0; };
+
+function draw(move) {
+  document.body.className = 't' + theme;
+  const flip = nameOf('w') !== me, hist = game.history({ verbose: true }), last = hist[hist.length - 1];
+  const board = {}, to = {}, taken = []; let king = null;
+  for (const b of cells) { const sq = b.dataset.sq, p = game.get(sq); if (p) { board[sq] = p; if (p.type === 'k' && p.color === game.turn()) king = sq; } b.ariaLabel = sq + (p ? `, ${nameOf(p.color)} ${PLAIN[KINDS.indexOf(p.type)]}` : ', empty'); }
+  if (sel) game.moves({ square: sel, verbose: true }).forEach((m) => { to[m.to] = 1; });
+  for (const m of hist) if (m.captured) taken.push({ type: m.captured, color: m.color === 'w' ? 'b' : 'w' });
+  const can = {}; if (canMove()) game.moves({ verbose: true }).forEach((m) => { can[m.from] = 1; });
+  room?.show({ can, flip, board, to, sel, taken, last: last && { from: last.from, to: last.to }, check: game.in_check() ? king : null, mated: game.in_checkmate() ? king : null }, !!move);
+  const w = winner(), a = solo ? me : 'JG';
+  $('score').replaceChildren(...[a, other(a)].map((n) => { const x = document.createElement('span'); x.textContent = `${n} ${doc[n] + (w === n)}`; return x; }));
+  $('status').textContent = statusText();
+  $('pov').textContent = pov ? 'Above' : 'POV'; $('pov').ariaLabel = pov ? 'See the board from above' : 'Sit at the table';
+  if (promo && $('promo').hidden) opened = performance.now();
+  $('promo').hidden = !promo;
+  $('promo').querySelector('.row').replaceChildren(...(promo || []).map((m) => {
+    const b = document.createElement('button'), i = document.createElement('i'), k = PLAIN[KINDS.indexOf(m.promotion)]; b.className = 'k';
+    i.style.backgroundPosition = `${'qrbn'.indexOf(m.promotion) / 3 * 100}% ${(theme * 2 + (m.color === 'b')) / 7 * 100}%`; b.append(i, k[0].toUpperCase() + k.slice(1));
+    b.onclick = () => save({ ...doc, moves: [...doc.moves, m.san] }); return b;
+  }));
+  const play = !busy && live();
+  $('back').disabled = !play || !last || (solo ? !hist.some((m) => nameOf(m.color) === me) : nameOf(last.color) !== me);
+  $('fresh').disabled = !play || !last;
+  $('fresh').textContent = armed ? 'Sure?' : 'New game';
+  $('who').className = 'k' + (nudge ? ' new' : '');
+  const pal = me === 'JG' ? 'Jo' : 'JG'; $('friend').hidden = link === 'none'; $('friend').textContent = nudge ? `${pal} made a move. Go play` : `${pal}, on two phones`; $('friend').setAttribute('aria-pressed', !solo);
+  [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', solo && i === level));
+  [...$('themes').children].forEach((b, i) => b.setAttribute('aria-pressed', i === theme));
+  $('sound').textContent = sound ? 'Sound is on' : 'Sound is off'; $('sound').setAttribute('aria-pressed', sound);
+}
+
+$('pov').onclick = () => { pov = !pov; keep('hg-pov', pov ? 1 : 0); room?.seat(pov); draw(); };
+$('back').onclick = () => {
+  disarm(); let n = 1;   // against the computer, its answer comes back with yours
+  if (solo) { const h = game.history({ verbose: true }); while (nameOf(h[h.length - n].color) !== me) n++; job++; thinking = false; }
+  save({ ...doc, moves: doc.moves.slice(0, -n) });
+};
+$('fresh').onclick = () => {
+  if (!game.game_over() && !armed) { armed = setTimeout(() => { armed = 0; draw(); }, 4000); return draw(); }
+  disarm(); job++;
+  const w = winner(), a = solo ? me : 'JG', b = other(a);   // a finished game goes on the score, and the other side starts next
+  save({ white: other(doc.white), moves: [], [a]: doc[a] + (w === a), [b]: doc[b] + (w === b) });
+};
+$('who').onclick = () => { $('whoSheet').hidden = false; }; $('rooms').onclick = () => { $('roomSheet').hidden = false; };
+$('friend').onclick = () => { $('whoSheet').hidden = true; go(false); };
+$('sound').onclick = () => { sound = !sound; keep('hg-sound', sound ? 1 : 0); draw(); knock(); };
+for (const s of document.querySelectorAll('.sheet')) s.onclick = (e) => { if (e.target === s && performance.now() - opened > 400) { s.hidden = true; if (s.id === 'promo') { promo = null; draw(); } } };
+addEventListener('hashchange', () => location.reload());
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('roomSheet').hidden = $('whoSheet').hidden = true; if (promo) { promo = null; draw(); } } });
+
+/* ---- a wooden knock when a piece lands ---- */
+let audio = null, thud = null;
+for (const wakeUp of ['pointerdown', 'pointerup', 'click']) addEventListener(wakeUp, () => { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch {} }, { passive: true });
+function knock() {
+  if (!sound || !audio || audio.state !== 'running') return;
+  if (!thud) { const n = audio.sampleRate * .16 | 0, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const t = i / audio.sampleRate; d[i] = (Math.sin(6.283 * 176 * t) * Math.exp(-t * 47) * .7 + Math.sin(6.283 * 431 * t) * Math.exp(-t * 83) * .4 + (Math.random() * 2 - 1) * Math.exp(-t * 310) * .5); } thud = b; }
+  const s = audio.createBufferSource(), g = audio.createGain(); s.buffer = thud; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = .5; s.connect(g).connect(audio.destination); s.start();
+}
+
+/* ---- the two-phone game ---- */
+// Each player's own link ends in #k=<their key>. The key stays in the address, so a home screen shortcut keeps working.
+const KEY = () => { const k = (location.hash.match(/k=([\w-]{16,64})/) || [])[1]; if (k) keep('hg-key', k); return k || read('hg-key'); };
+async function api(method, body, q = '') {
+  const r = await fetch('api/game' + q, { method, cache: 'no-store', headers: { 'x-chess-key': KEY(), ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body) });
+  if (r.status === 401 || r.status === 409) return { status: r.status, ...(await r.json()) }; if (!r.ok) throw new Error(r.status); return { status: 200, ...(await r.json()) };
+}
+const table = {   // the shared game, kept on the site; asks for news often while someone is looking
+  async get() { const g = (await api('GET')).game; return { exists: !!g, data: () => g }; },
+  async set(d) { const r = await api('PUT', d); if (r.status !== 200) throw new Error(r.status); },
+  onSnapshot(news, fail) {
+    let rev = -1, quiet = 0, t = 0, misses = 0;
+    const look = async () => { clearTimeout(t); if (document.hidden) return;
+      try { const r = await api('GET', null, '?rev=' + rev); misses = 0; quiet++; if (r.game) { rev = r.game.rev; quiet = 0; const g = r.game; news({ exists: true, data: () => g }); } else if (link === 'lost') { rev = -1; quiet = 0; } }
+      catch (e) { if (++misses > 2) fail(e); }
+      clearTimeout(t); t = setTimeout(look, quiet < 130 ? 2300 : 11000); };
+    document.addEventListener('visibilitychange', () => { quiet = 0; look(); }); addEventListener('pointerdown', () => { if (quiet > 130) { quiet = 0; look(); } }); look();
+  }
+};
+async function connect() {
+  let who = null; if (KEY()) for (let i = 0; i < 3 && !who; i++) { try { who = await api('GET'); } catch (e) { if (i === 2) throw e; await new Promise((ok) => setTimeout(ok, 1300)); } }
+  if (!who || who.status === 401) { link = 'none'; me = 'You'; solo = true; soloLoad(); if (who) note = 'This link has no seat. Ask JG for yours'; draw(); return reply(); }
+  me = who.me; const can = true;
+  if (solo) { soloLoad(); draw(); reply(); }
+  ref = table;
+  const slow = setTimeout(() => { if (link === 'loading') { link = 'lost'; draw(); } }, 12000);
+  ref.onSnapshot((snap) => {
+    clearTimeout(slow);
+    if (busy || (!snap.exists && snap.metadata?.fromCache)) return;
+    const d = snap.exists ? snap.data() : START, had = +(solo ? shared?.rev : doc.rev) || 0;
+    if (snap.metadata?.fromCache && (+d.rev || 0) < had) return;
+    const first = link === 'loading' || link === 'lost';
+    link = can === false ? 'watch' : 'shared';
+    const news = first || (+d.rev || 0) !== had, was = shared; shared = d;
+    if (solo) { if (was && news) { nudge = true; note = `${other2()} made a move in your game`; } return draw(); }
+    if (news) { note = ''; load(d); }
+    if (can === false) note = 'You can watch. Ask JG for Editor to play';
+    draw(!first && news);
+  }, () => { clearTimeout(slow); link = 'lost'; draw(); });
+}
+const other2 = () => (me === 'JG' ? 'Jo' : 'JG');
+
+/* ---- open the room ---- */
+let dressing = 0;
+async function dress() {
+  const id = ++dressing; draw(); if (!room) return;
+  $('loadText').textContent = 'Setting the table'; const slow = setTimeout(() => $('load').classList.remove('off'), 350);
+  try { await room.setTheme(theme); if (id === dressing) { room.refresh(); draw(); } }
+  catch { if (id === dressing) { note = "That room didn't load. Check your connection"; draw(); } }
+  clearTimeout(slow); if (id === dressing) requestAnimationFrame(() => setTimeout(() => $('load').classList.add('off'), 60));
+}
+draw();
+connect().catch(() => { link = 'lost'; draw(); });
+try {
+  const { createRoom } = await import('./room.js');
+  room = createRoom($('view'), tap); window.__room = room;
+  room.knock(knock); room.seat(pov);
+  const pads = () => room.pads($('top').getBoundingClientRect().bottom + 6, innerHeight - $('low').getBoundingClientRect().top + 8); pads(); new ResizeObserver(pads).observe($('low')); addEventListener('resize', pads);
+  await dress();
+} catch (e) { console.error(e); $('load').classList.remove('off'); $('loadText').textContent = "This browser can't show the 3D room. Try updating it, or open the link in Safari or Chrome"; }
+</script>
+</body></html>
